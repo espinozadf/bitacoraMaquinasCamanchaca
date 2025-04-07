@@ -1,0 +1,29 @@
+.small-label {
+    font-size: 1rem; 
+    line-height: 0.8;
+}
+
+.move-right {
+    padding-left: 50px; 
+}
+
+.bigger-card {
+    max-width: 600px; 
+    min-height: 400px; 
+    padding: 20px; 
+    margin-top: 40px; 
+  }
+  
+  body {
+    background-color: #f8f9fa; 
+  }
+
+  .loading {
+    cursor: wait;
+  }
+
+  .message {
+    font-size: 15px; 
+    color: grey;     
+    margin-top: 5px; 
+}

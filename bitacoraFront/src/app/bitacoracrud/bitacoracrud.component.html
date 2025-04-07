@@ -1,0 +1,479 @@
+<div class="container">
+    <form>
+        <div class="container mt-4">
+            <div class="card bigger-card mx-auto">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col d-flex align-items-center">
+                            <img class="img-responsive" src="imCamanchaca5.png">
+                        </div>
+                        <div class="col d-flex align-items-center">
+                            <div class="row">
+                                <h3>BITÁCORA DE MÁQUINAS</h3>
+                                <h5>N°: {{ currentBitacoraID }}</h5>
+                                <h5>Barco: {{ pam }}</h5>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="row">
+                                <label class="form-label">Motorista 1</label>
+                                <select [(ngModel)]="mot1" (ngModelChange)="saveCalculatedValues()" [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" required>
+                                    <option value="" disabled selected>Seleccione un Motorista</option>
+                                    <option *ngFor="let motorista of motoristas" [value]="motorista">{{ motorista }}</option>
+                                </select>
+                                <p class="message">Requerido para GUARDAR.</p>
+                            </div>
+                            <br>
+                            <div class="row">
+                                <label class="form-label">Motorista 2</label>
+                                <select [(ngModel)]="mot2" (ngModelChange)="saveCalculatedValues()" [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}">
+                                    <option value="" disabled selected>Seleccione un Motorista</option>
+                                    <option *ngFor="let motorista of motoristas" [value]="motorista">{{ motorista }}</option>
+                                </select>
+                            </div>
+                            <br>
+                            <div class="row">
+                                <label class="form-label">Motorista 3</label>
+                                <select [(ngModel)]="mot3" (ngModelChange)="saveCalculatedValues()" [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}">
+                                    <option value="" disabled selected>Seleccione un Motorista</option>
+                                    <option *ngFor="let motorista of motoristas" [value]="motorista">{{ motorista }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="message">Debe rellenar todos los campos en amarillo.</p>
+        </div>
+        <div class="container mt-4">
+            <h4>INFORMACIÓN GENERAL</h4>
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">  
+                        <div class="col">
+                            <label class="form-label">Hora Zarpe</label>
+                            <input type="datetime-local" [(ngModel)]="zarpeString" (ngModelChange)="saveCalculatedValues()" [ngModelOptions]="{standalone: true}" class="form-control" id="zarpe" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" required >
+                            <p class="message">Requerido para GUARDAR.</p>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Hora Recalada</label>
+                            <input type="datetime-local" [(ngModel)]="recaladaString" (ngModelChange)="saveCalculatedValues()" [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" id="recalada">    
+                            <p class="message">Requerido para GUARDAR Y FINALIZAR.</p>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Tiempo Navegación</label>
+                            <input type="number" [value]="getFromLocalStorage('navegacion') || ''" readonly [(ngModel)]="navegacion" [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" id="navegacion" step="0.1" min="0" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}">
+                        </div>
+                    </div>
+                    <br>
+                    <div class="row mt-3">
+                        <div class="col">
+                            <label class="form-label">Hora Partida Motor Principal</label>
+                            <input type="datetime-local" [(ngModel)]="partidampString" (ngModelChange)="saveCalculatedValues()"  [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" id="partidamp">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Hora Parada Motor Principal</label>
+                            <input type="datetime-local" [(ngModel)]="paradampString" (ngModelChange)="saveCalculatedValues()"  [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" id="paradamp">
+                            <p class="message">Requerido para GUARDAR Y FINALIZAR.</p>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Tiempo Operación</label>
+                            <input type="number" [value]="getFromLocalStorage('operacion') || ''" readonly [(ngModel)]="operacion" [ngModelOptions]="{standalone: true}" class="form-control" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" id="operacion" step="0.1" min="0" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container mt-4">
+            <h4>CONTROL DE INSUMOS</h4>
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Insumo</th>
+                            <th scope="col">Stock Recalada Anterior</th>
+                            <th scope="col">Fecha Carguío</th>
+                            <th scope="col">Litro Carguío</th>
+                            <th scope="col">Stock Zarpe</th>
+                            <th scope="col">Stock Recalada</th>
+                            <th scope="col">Consumo</th>
+                            <th scope="col">Solicitud</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <th scope="row">Petróleo</th>
+                            <td><input type="number" [(ngModel)]="stockrecAntP" [ngModelOptions]="{standalone: true}" class="form-control" id="stockrecAntP" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="datetime-local" [(ngModel)]="fechaCarP" (blur)="handleInsumoChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="fechaCarP" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)" [(ngModel)]="litrosP" (blur)="handleInsumoChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="litrosP" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="stockZarP" (blur)="handleInsumoChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockZarP" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)" [(ngModel)]="stockRecP" (blur)="handleInsumoChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockRecP" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="conP" (blur)="handleInsumoChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="conP" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="solP" (blur)="handleInsumoChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="solP" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Aceite Motor</th>
+                            <td><input type="number" [(ngModel)]="stockrecAntAM" [ngModelOptions]="{standalone: true}" class="form-control" id="stockrecAntAM" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="datetime-local" [(ngModel)]="fechaCarAM" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="fechaCarAM" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="litrosAM" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="litrosAM" (ngModelChange)="validateNoNeg()" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="stockZarAM" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockZarAM" [value]="getStockZar(stockrecAntAM, litrosAM)" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="stockRecAM" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockRecAM" (blur)="validateStockRec()" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="conAM" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="conAM" [value]="getConsumption(stockZarAM, stockRecAM)" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="solAM" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="solAM" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Aceite Hidráulico</th>
+                            <td><input type="number" [(ngModel)]="stockrecAntAH" [ngModelOptions]="{standalone: true}" class="form-control" id="stockrecAntAH" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="datetime-local" [(ngModel)]="fechaCarAH" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="fechaCarAH" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="litrosAH" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="litrosAH" (ngModelChange)="validateNoNeg()" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="stockZarAH" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockZarAH" [value]="getStockZar(stockrecAntAH, litrosAH)" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="stockRecAH" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockRecAH" (blur)="validateStockRec()" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="conAH" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="conAH" [value]="getConsumption(stockZarAH, stockRecAH)" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="solAH" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="solAH" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Grasa</th>
+                            <td><input type="number" [(ngModel)]="stockrecAntG" [ngModelOptions]="{standalone: true}" class="form-control" id="stockrecAntG" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="datetime-local" [(ngModel)]="fechaCarG" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="fechaCarG" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="litrosG" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="litrosG" (ngModelChange)="validateNoNeg()" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="stockZarG" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockZarG" [value]="getStockZar(stockrecAntG, litrosG)" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="stockRecG" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="stockRecG" (blur)="validateStockRec()" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                            <td><input type="number" [(ngModel)]="conG" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="conG" [value]="getConsumption(stockZarG, stockRecG)" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="solG" (ngModelChange)="onInputChange()" [ngModelOptions]="{standalone: true}" class="form-control" id="solG"[ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="message">Asegúrese de que todos los campos estén completos en cada fila.</p>
+        </div>
+        <div class="container mt-4">
+            <h4>HORÓMETROS</h4>
+            <div class="card">
+                <div class="card-body">
+                    <table class="table">
+                        <thead class="align-middle text-center">
+                            <tr>
+                                <th scope="col">Equipo</th>
+                                <th scope="col">Inicio</th>
+                                <th scope="col">Fin</th>
+                                <th scope="col">Diferencia</th>
+                                <th scope="col" class="move-right">Filtro</th>
+                                <th scope="col" class="move-right">Aceite</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Motor Principal</th>
+                                <td><input type="number" [(ngModel)]="iniMP" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniMP" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)" [(ngModel)]="finMP" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finMP" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffMP" readonly class="form-control mx-auto" id="diffMP" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccMP">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccMP" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccMP" readonly [ngStyle]="{'background-color': (filaccMP || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (filaccMP || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccMP')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccMP">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccMP" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccMP" readonly [ngStyle]="{'background-color': (aceaccMP || 0) > 1500 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccMP || 0) > 1500 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1500</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccMP')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Contra Marcha / Toma Fuerza (Hyteck)</th>
+                                <td><input type="number" [(ngModel)]="iniCM" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniCM" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finCM" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finCM" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffCM" readonly class="form-control mx-auto" id="diffCM" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccCM">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccCM" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccCM" readonly [ngStyle]="{'background-color': (filaccCM || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (filaccCM || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccCM')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccCM">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccCM" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccCM" readonly [ngStyle]="{'background-color': (aceaccCM || 0) > 1500 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccCM || 0) > 1500 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1500</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccCM')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Motor Auxiliar (Gen1)</th>
+                                <td><input type="number" [(ngModel)]="iniGen1" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniGen1" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finGen1" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finGen1" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffGen1" readonly class="form-control mx-auto" id="diffGen1" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccGen1">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccGen1" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccGen1" readonly [ngStyle]="{'background-color': (filaccGen1 || 0) > 500 ? '#ffcccc' : '#f0f8ff', 'color': (filaccGen1 || 0) > 500 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>500</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccGen1')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccGen1">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccGen1" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccGen1" readonly [ngStyle]="{'background-color': (aceaccGen1 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccGen1 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccGen1')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Motor Auxiliar (Gen2)</th>
+                                <td><input type="number" [(ngModel)]="iniGen2" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniGen2" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finGen2" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finGen2" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffGen2" readonly class="form-control mx-auto" id="diffGen2" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccGen2">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccGen2" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccGen2" readonly [ngStyle]="{'background-color': (filaccGen2 || 0) > 500 ? '#ffcccc' : '#f0f8ff', 'color': (filaccGen2 || 0) > 500 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>500</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccGen2')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccGen2">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccGen2" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccGen2" readonly [ngStyle]="{'background-color': (aceaccGen2 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccGen2 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccGen2')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Motor Auxiliar (Gen3)</th>
+                                <td><input type="number" [(ngModel)]="iniGen3" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniGen3" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finGen3" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finGen3" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffGen3" readonly class="form-control mx-auto" id="diffGen3" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccGen3">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccGen3" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccGen3" readonly [ngStyle]="{'background-color': (filaccGen3 || 0) > 500 ? '#ffcccc' : '#f0f8ff', 'color': (filaccGen3 || 0) > 500 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>500</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccGen3')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccGen3">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccGen3" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccGen3" readonly [ngStyle]="{'background-color': (aceaccGen3 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccGen3 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccGen3')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Compresor 1</th>
+                                <td><input type="number" [(ngModel)]="iniCom1" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniCom1" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finCom1" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finCom1" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffCom1" readonly class="form-control mx-auto" id="diffCom1" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccCom1">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccCom1" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccCom1" readonly [ngStyle]="{'background-color': (filaccCom1 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (filaccCom1 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccCom1')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccCom1">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccCom1" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccCom1" readonly [ngStyle]="{'background-color': (aceaccCom1 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccCom1 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccCom1')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Compresor 2</th>
+                                <td><input type="number" [(ngModel)]="iniCom2" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniCom2" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finCom2" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finCom2" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffCom2" readonly class="form-control mx-auto" id="diffCom2" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccCom2">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccCom2" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccCom2" readonly [ngStyle]="{'background-color': (filaccCom2 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (filaccCom2 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccCom2')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccCom2">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccCom2" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccCom2" readonly [ngStyle]="{'background-color': (aceaccCom2 || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccCom2 || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccCom2')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Planta RSW</th>
+                                <td><input type="number" [(ngModel)]="iniRSW" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniRSW" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finRSW" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finRSW" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffRSW" readonly class="form-control mx-auto" id="diffRSW" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="filaccRSW">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="filaccRSW" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="filaccRSW" readonly [ngStyle]="{'background-color': (filaccRSW || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (filaccRSW || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de filtro a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('filaccRSW')">Reset</button>
+                                    </div>
+                                </td>
+                                <td class="move-right">
+                                    <div class="text-center">
+                                        <label style="font-size: 14px;" for="aceaccRSW">Horas acumuladas</label>
+                                        <input type="number" [(ngModel)]="aceaccRSW" [ngModelOptions]="{standalone: true}" class="form-control mx-auto" id="aceaccRSW" readonly [ngStyle]="{'background-color': (aceaccRSW || 0) > 1000 ? '#ffcccc' : '#f0f8ff', 'color': (aceaccRSW || 0) > 1000 ? '#ff0000' : '#00008b'}">
+                                        <small class="text-muted d-block">Recambio de aceite a las <strong>1000</strong> horas</small>
+                                        <button *ngIf="rol === 'Admin'" class="btn btn-sm btn-warning mt-2" (click)="resetFieldToZero('aceaccRSW')">Reset</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Bomba de Achique 1</th>
+                                <td><input type="number" [(ngModel)]="iniBom1" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniBom1" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finBom1" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finBom1" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffBom1" readonly class="form-control mx-auto" id="diffBom1" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            </tr>
+                            <tr class="align-middle text-center">
+                                <th scope="row">Bomba de Achique 2</th>
+                                <td><input type="number" [(ngModel)]="iniBom2" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="iniBom2" readonly [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                                <td><input type="number" (keydown)="filterInput($event)"  [(ngModel)]="finBom2" (blur)="handleHorometroChange()" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control mx-auto" id="finBom2" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}" min="0"></td>
+                                <td><input type="number" [value]="diffBom2" readonly class="form-control mx-auto" id="diffBom2" [ngStyle]="{'background-color': '#f0f8ff', 'color': '#00008b'}"></td>
+                            </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="message">Asegúrese de que todos los campos estén completos en cada fila.</p>
+        </div>
+        <div class="container mt-4">
+            <h4>CONTROL DE OPERACIÓN</h4>
+            <div class="card">
+                <div class="card-body">
+                    <app-opmp 
+                        [rows]="motorprincipal" 
+                        [bitacoraID]="currentBitacoraID ?? 0" 
+                        (rowChanged)="onRowChangedMP()">
+                    </app-opmp>
+                </div>
+            </div>
+        </div>
+        <div class="container mt-4">
+            <div class="card">
+                <div class="card-body">
+                    <app-opcm 
+                        [rows]="contramarcha" 
+                        [bitacoraID]="currentBitacoraID ?? 0" 
+                        (rowChanged)="onRowChangedCM()">
+                    </app-opcm>
+                </div>
+            </div>
+        </div>
+        <div class="container mt-4">
+            <div class="card">
+                <div class="card-body">
+                    <app-optf 
+                        [rows]="tomafuerza" 
+                        [bitacoraID]="currentBitacoraID ?? 0" 
+                        (rowChanged)="onRowChangedTF()">
+                    </app-optf>
+                </div>
+            </div>
+        </div>
+        <div class="container mt-4">
+            <h4>OBSERVACIONES</h4>
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <input type="text" [(ngModel)]="obs" (ngModelChange)="saveCalculatedValues()" [ngModelOptions]="{standalone: true}" class="form-control" id="obs" [ngStyle]="{'background-color': '#ffffe0', 'color': '#00008b'}">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="row mt-4">
+            <div class="col text-start">
+              <button class="btn btn-primary" [disabled]="isViewing && rol === 'Admin'" (click)="onGuardar(false)">GUARDAR</button>
+              <p class="message">GUARDAR le permite registrar valores en la base de datos y posteriormente seguir modificándolos, luego de presionar VER.</p>
+            </div>
+            <div class="col text-end">
+              <button class="btn btn-success" (click)="onGuardar(true)">GUARDAR Y FINALIZAR</button>
+              <p class="message">GUARDAR Y FINALIZAR le permite registrar valores en la base de datos, elimina la posibilidad de modificarlos y permite la creación de una nueva bitácora.</p>
+            </div>
+          </div>        
+    </form>
+    <br><br><br>
+    <div class="data-container">
+        <h4>Lista de Bitácoras</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Bitácora</th>
+                    <th>Barco</th>
+                    <th>Motorista 1</th>
+                    <th>Zarpe</th>
+                    <th>Opción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let registro of getPaginatedRegistros(); let i = index">
+                    <td>{{ registro.id_bitacora }}</td>
+                    <td>{{ registro.barco_nombre }}</td>
+                    <td>{{ registro.mot1 }}</td>
+                    <td>{{ registro.zarpe }}</td>
+                    <td>
+                        <button *ngIf="canVer(registro)" (click)="loadForm(registro.id_bitacora)" class="btn btn-primary">
+                            VER
+                        </button>
+                        <span style="display: inline-block; width: 10px;"></span>
+                        <button *ngIf="canLiberar(registro)" (click)="liberateBitacora(previousBitacora)" class="btn btn-warning">
+                            LIBERAR
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="message">VER le permite recuperar datos de la bitácora que no ha sido aun finalizada para continuar su modificación.</p>
+        <p class="message">Si no observa la tabla o tiene una bitácora activa y no ve el botón VER. Pruebe presionando el botón Siguiente o Anterior para actualizarlos. </p>
+        <br>
+        <!-- Pagination Controls -->
+        <div class="pagination-controls">
+            <button class="btn btn-secondary" (click)="previousPage()">Anterior</button>
+            <span style="display: inline-block; width: 10px;"></span>
+            <button class="btn btn-secondary" (click)="nextPage()">Siguiente</button>
+        </div>
+    </div>
+</div>
+<br><br>

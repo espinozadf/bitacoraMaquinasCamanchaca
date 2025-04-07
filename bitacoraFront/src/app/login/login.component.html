@@ -1,0 +1,46 @@
+<section class="vh-100">
+  <div class="container py-5 h-100">
+    <div class="row d-flex align-items-center justify-content-center h-100">
+      <div class="col-md-8 col-lg-7 col-xl-6">
+        <img src="imCamanchaca5.png"
+          class="img-fluid" alt="Phone image">
+      </div>
+      <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1">
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
+          <div *ngIf="errorMessage" class="error-message">
+            {{ errorMessage }}
+          </div>
+
+          <div *ngIf="successMessage" class="success-message">
+            {{ successMessage }}
+          </div>
+
+          <div data-mdb-input-init class="form-outline mb-4">
+            <input type="email" formControlName="email" class="form-control form-control-lg custom-dropdown-font" />
+            <label class="form-label" for="email">Email</label>
+          </div>
+
+          <div data-mdb-input-init class="form-outline mb-4">
+            <input type="password" formControlName="password" class="form-control form-control-lg custom-dropdown-font" />
+            <label class="form-label" for="password">Password</label>
+          </div>
+
+          <div data-mdb-input-init class="form-outline mb-4">
+            <select formControlName="barco" class="form-control form-control-lg custom-dropdown-font">
+              <option value="" disabled selected>Seleccione un barco</option>
+              <option *ngFor="let barco of barcos" [value]="barco">{{ barco }}</option>
+            </select>
+            <label class="form-label" for="barco">Barco</label>
+          </div>
+
+          <div style="text-align: center;">
+            <button type="submit" [disabled]="loading" data-mdb-button-init data-mdb-ripple-init
+              class="btn btn-primary btn-lg btn-block">
+              Continuar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

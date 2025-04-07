@@ -1,0 +1,39 @@
+<div class="container">
+    <h4>Contra Marcha - Recuerde que debe ingresar al menos tres filas para Guardar y Finalizar</h4>
+    <div class="card">
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fecha y Hora</th>
+              <th>Presión Aceite</th>
+              <th>Presión Servo</th>
+              <th>Presión Embrague</th>
+              <th>Temperatura Aceite</th>
+              <th>Presión Lubricación</th>
+              <th>Presión Aire</th>
+              <th>Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of rows.controls; let i = index" [formGroup]="row">
+              <td><input type="datetime-local" (ngChange)="updateLocalStorage()" formControlName="fechahora" class="form-control light-yellow" /></td>
+              <td><input type="number" (keydown)="filterInput($event)" (blur)="validatePositiveInput('pace')" formControlName="pace" class="form-control light-yellow" min="0"/></td>
+              <td><input type="number" (keydown)="filterInput($event)" (blur)="validatePositiveInput('pser')" formControlName="pser" class="form-control light-yellow" min="0"/></td>
+              <td><input type="number" (keydown)="filterInput($event)" (blur)="validatePositiveInput('pemb')" formControlName="pemb" class="form-control light-yellow" min="0"/></td>
+              <td><input type="number" (keydown)="filterInput($event)" (blur)="validatePositiveInput('tace')" formControlName="tace" class="form-control light-yellow" min="0"/></td>
+              <td><input type="number" (keydown)="filterInput($event)" (blur)="validatePositiveInput('plub')" formControlName="plub" class="form-control light-yellow" min="0"/></td>
+              <td><input type="number" (keydown)="filterInput($event)" (blur)="validatePositiveInput('pair')" formControlName="pair" class="form-control light-yellow" min="0"/></td>
+              <td>
+                <button class="btn btn-danger btn-sm" (click)="removeRow(i)">Eliminar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="d-flex gap-3 mt-3">
+            <button class="btn btn-primary" (click)="addRow()">Agregar</button>
+            <p class="message">Asegúrese de que todos los campos estén completos. Primero seleccione la fecha y posteriormente indique los valores. </p>
+        </div>
+      </div>
+    </div>
+  </div>
